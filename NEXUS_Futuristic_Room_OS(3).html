@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS // Futuristic Room OS</title>
+<style>
+:root{
+  --bg:#05070c; --panel:rgba(12,17,28,.72); --panel2:rgba(18,25,40,.82);
+  --line:rgba(109,224,255,.18); --cyan:#6de0ff; --blue:#6b7cff;
+  --violet:#b56cff; --green:#63f5b0; --orange:#ffb86b; --red:#ff637d;
+  --text:#edf7ff; --muted:#7f91a7; --shadow:0 0 40px rgba(61,189,255,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.23;
+  background-image:linear-gradient(rgba(109,224,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(109,224,255,.035) 1px,transparent 1px);
+  background-size:42px 42px;
+  mask-image:linear-gradient(to bottom,black,transparent 95%);
+}
+body:after{
+  content:"";position:fixed;inset:-30%;pointer-events:none;
+  background:radial-gradient(circle at 15% 20%,rgba(107,124,255,.13),transparent 30%),
+             radial-gradient(circle at 85% 70%,rgba(181,108,255,.09),transparent 28%);
+  animation:drift 18s ease-in-out infinite alternate;
+}
+@keyframes drift{to{transform:translate(3%,-2%) scale(1.05)}}
+#app{height:100%;padding:28px 34px;position:relative;z-index:1}
+.topbar{display:flex;align-items:center;justify-content:space-between;height:74px}
+.brand{display:flex;align-items:center;gap:14px}
+.orb{width:42px;height:42px;border-radius:50%;border:1px solid var(--cyan);box-shadow:0 0 24px rgba(109,224,255,.25),inset 0 0 18px rgba(109,224,255,.15);position:relative}
+.orb:before,.orb:after{content:"";position:absolute;border:1px solid rgba(109,224,255,.4);border-radius:50%;inset:7px}
+.orb:after{inset:14px;background:var(--cyan);box-shadow:0 0 18px var(--cyan);border:0}
+.brand b{letter-spacing:.2em;font-size:18px}
+.brand span{display:block;color:var(--muted);font-size:10px;letter-spacing:.25em;margin-top:4px}
+.status{display:flex;align-items:center;gap:20px;color:var(--muted);font-size:11px;letter-spacing:.12em}
+.dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 12px var(--green);display:inline-block;margin-right:7px}
+.layout{height:calc(100% - 94px);display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:1.05fr .95fr;gap:16px}
+.card{
+  position:relative;border:1px solid var(--line);background:linear-gradient(145deg,rgba(17,24,39,.78),rgba(6,10,18,.66));
+  border-radius:20px;padding:22px;box-shadow:var(--shadow);backdrop-filter:blur(14px);overflow:hidden;
+}
+.card:before{content:"";position:absolute;top:0;left:22px;right:22px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.4}
+.card h3{font-size:10px;letter-spacing:.22em;color:var(--muted);font-weight:600;margin:0 0 18px}
+.clock-card{grid-row:1 / 3;display:flex;flex-direction:column;justify-content:space-between}
+.clock{font-size:clamp(65px,7vw,125px);font-weight:200;letter-spacing:-.055em;line-height:.9;margin-top:20px;text-shadow:0 0 35px rgba(109,224,255,.12)}
+.seconds{color:var(--cyan);font-size:.25em;vertical-align:top;letter-spacing:0;margin-left:8px}
+.date{color:var(--muted);font-size:15px;letter-spacing:.12em;margin-top:18px}
+.greeting{margin-top:48px;color:#fff;font-size:26px;font-weight:300}
+.greeting b{color:var(--cyan);font-weight:500}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.mini{padding:14px;border:1px solid rgba(255,255,255,.07);border-radius:13px;background:rgba(255,255,255,.025)}
+.mini small{display:block;color:var(--muted);font-size:9px;letter-spacing:.15em;margin-bottom:7px}.mini strong{font-size:14px}
+.weather-main{display:flex;align-items:center;gap:15px;min-width:0}.weather-icon{font-size:50px;flex:0 0 62px;text-align:center;filter:drop-shadow(0 0 15px rgba(109,224,255,.25))}
+.temp{font-size:46px;font-weight:250;line-height:1}.weather-sub{color:var(--muted);font-size:11px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.forecast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:18px;min-width:0}
+.fc{min-width:0;padding:9px 4px;text-align:center;border:1px solid rgba(255,255,255,.05);border-radius:11px;background:rgba(255,255,255,.02);overflow:hidden}
+.fc small{color:var(--muted);display:block;font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fc b{display:block;margin:7px 0;font-size:18px}.fc span{display:block;font-size:9px;color:var(--muted);white-space:nowrap;line-height:1.25}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.action{
+  border:1px solid rgba(109,224,255,.13);background:rgba(109,224,255,.035);border-radius:13px;padding:15px;
+  color:var(--text);cursor:pointer;text-align:left;transition:.2s;font:inherit
+}
+.action:hover,.action:focus,.action.selected{border-color:rgba(109,224,255,.55);background:rgba(109,224,255,.09);box-shadow:0 0 22px rgba(109,224,255,.08);outline:none;transform:translateY(-1px)}
+.action b{display:block;font-size:13px;margin-bottom:5px}.action span{font-size:9px;color:var(--muted)}
+.progress{height:5px;background:rgba(255,255,255,.07);border-radius:10px;overflow:hidden;margin-top:18px}.bar{height:100%;width:62%;background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 0 15px var(--cyan)}
+.timer{display:flex;align-items:center;justify-content:space-between;gap:15px}.timer-display{font-size:44px;font-weight:250;letter-spacing:-.04em}.timer-btns{display:flex;gap:7px}.tinybtn{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#fff;border-radius:9px;padding:9px 12px;cursor:pointer}.tinybtn:hover{border-color:var(--cyan)}
+.alert-list{max-height:135px;overflow:auto;scrollbar-width:thin}.alert{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px}.alert:last-child{border:0}.alert time{color:var(--cyan);font-variant-numeric:tabular-nums}.x{color:var(--muted);cursor:pointer}
+.bottomline{position:absolute;bottom:10px;left:34px;right:34px;display:flex;justify-content:space-between;color:#516176;font-size:9px;letter-spacing:.13em}
+#toast{position:fixed;right:28px;bottom:34px;padding:14px 18px;border:1px solid rgba(109,224,255,.3);background:rgba(8,14,24,.92);border-radius:12px;opacity:0;transform:translateY(12px);transition:.25s;z-index:10;font-size:12px}
+#toast.show{opacity:1;transform:none}
+.modal{position:fixed;inset:0;background:rgba(1,3,7,.75);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;z-index:20}
+.modal.open{display:flex}.modalbox{width:min(560px,90vw);border:1px solid var(--line);background:#09101b;border-radius:20px;padding:25px;box-shadow:0 0 80px rgba(0,0,0,.55)}
+.modalbox h2{margin:0 0 18px;font-weight:400}.field{display:flex;gap:10px;margin:10px 0}.field input,.field select{flex:1;background:#050a12;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:white;padding:12px;font:inherit}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+#ambient{position:fixed;inset:0;display:none;z-index:30;background:radial-gradient(circle at 50% 45%,rgba(82,112,255,.12),transparent 35%),#02040a;align-items:center;justify-content:center;flex-direction:column}
+#ambient.open{display:flex}.ambient-clock{font-size:10vw;font-weight:150;letter-spacing:-.06em;text-shadow:0 0 50px rgba(109,224,255,.15)}.ambient-label{color:var(--muted);letter-spacing:.3em;font-size:11px}
+button:focus,.action:focus,.tinybtn:focus,input:focus,select:focus{
+  outline:2px solid var(--cyan);outline-offset:3px;
+}
+.remote-focus{
+  border-color:rgba(109,224,255,.75)!important;
+  background:rgba(109,224,255,.11)!important;
+  box-shadow:0 0 28px rgba(109,224,255,.13)!important;
+  transform:scale(1.015);
+}
+.voice-pill{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:7px 10px;border:1px solid rgba(109,224,255,.12);border-radius:999px;color:var(--muted);font-size:9px;letter-spacing:.12em}
+.voice-pill i{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+@media(max-width:1000px){#app{padding:18px}.layout{grid-template-columns:1fr 1fr;overflow:auto}.clock-card{grid-row:auto}.bottomline{left:18px;right:18px}.layout{height:calc(100% - 84px)}}
+@media(max-width:650px){.layout{grid-template-columns:1fr}.clock{font-size:68px}.status{display:none}}
+
+.hud-line{position:fixed;pointer-events:none;z-index:0;opacity:.12}
+.hud-line.h1{left:0;right:0;top:18%;border-top:1px solid var(--cyan)}
+.hud-line.h2{left:12%;right:12%;bottom:18%;border-top:1px solid var(--violet)}
+.scan-ring{position:fixed;left:50%;top:50%;width:20vmin;height:20vmin;border:1px solid var(--cyan);border-radius:50%;transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;z-index:40}
+.scan-ring.active{animation:scanPulse 1.6s ease-out}
+@keyframes scanPulse{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}25%{opacity:.8}100%{opacity:0;transform:translate(-50%,-50%) scale(4)}}
+body.starfield:after{background-image:radial-gradient(circle,rgba(109,224,255,.55) 1px,transparent 1.5px),radial-gradient(circle,rgba(181,108,255,.4) 1px,transparent 1.5px);background-size:73px 91px,127px 113px;background-position:12px 25px,50px 70px;opacity:.35;animation:stars 35s linear infinite}
+@keyframes stars{to{background-position:180px 300px,-220px 240px}}
+</style>
+</head>
+<body>
+<div class="hud-line h1"></div><div class="hud-line h2"></div><div class="scan-ring" id="scanRing"></div>
+<div id="app">
+  <header class="topbar">
+    <div class="brand"><div class="orb"></div><div><b>NEXUS</b><span>PERSONAL ROOM OS // ONLINE</span></div></div>
+    <div class="status"><span><i class="dot"></i>SYSTEM NOMINAL</span><span id="network">LOCAL MODE</span><span id="hudStatus">HUD 01</span></div>
+  </header>
+
+  <main class="layout">
+    <section class="card clock-card">
+      <div>
+        <h3>LOCAL TIME CORE</h3>
+        <div class="clock"><span id="hhmm">00:00</span><span class="seconds" id="ss">00</span></div>
+        <div class="date" id="date">LOADING DATE</div>
+        <div class="greeting">Good <b id="daypart">day</b>, Arush.</div>
+        <div class="voice-pill"><i></i><span id="voiceStatus">VOICE GREETING READY</span></div>
+      </div>
+      <div class="mini-grid">
+        <div class="mini"><small>DAY PROGRESS</small><strong id="dayProgress">0%</strong><div class="progress"><div class="bar" id="dayBar"></div></div></div>
+        <div class="mini"><small>SCREEN MODE</small><strong id="modeText">DASHBOARD</strong></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>ENVIRONMENT // OPTIONAL ONLINE</h3>
+      <div class="weather-main"><div class="weather-icon" id="weatherIcon">◌</div><div><div class="temp" id="temp">--°</div><div class="weather-sub" id="weatherSub">Set a city in settings</div></div></div>
+      <div class="forecast" id="forecast"></div>
+    </section>
+
+    <section class="card">
+      <h3>ROOM COMMANDS</h3>
+      <div class="actions">
+        <button class="action" onclick="openAlerts()"><b>◷ Alerts</b><span>Create local reminders</span></button>
+        <button class="action" onclick="cycleHUD()"><b>◇ HUD Mode</b><span>Cycle futuristic interface</span></button>
+        <button class="action" onclick="scanSystem()"><b>⌁ System Scan</b><span>Run a room diagnostics animation</span></button>
+        <button class="action" onclick="toggleStars()"><b>✦ Starfield</b><span>Toggle cinematic background</span></button>
+        <button class="action" onclick="openSettings()"><b>⚙ Settings</b><span>Customize NEXUS</span></button>
+        <button class="action" onclick="speakSystemStatus()"><b>◉ Voice Status</b><span>Announce room system state</span></button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>FOCUS ENGINE // NOT A SCHOOL MODE</h3>
+      <div class="timer"><div><div class="timer-display" id="timer">25:00</div><div class="weather-sub" id="timerState">READY</div></div><div class="timer-btns"><button class="tinybtn" onclick="startTimer()">START</button><button class="tinybtn" onclick="resetTimer()">RESET</button></div></div>
+      <div class="progress"><div class="bar" id="timerBar" style="width:0%"></div></div>
+      <div style="margin-top:15px;color:var(--muted);font-size:10px">Use it for gaming breaks, reading, music, projects, or anything you want.</div>
+    </section>
+
+    <section class="card">
+      <h3>LOCAL ALERT QUEUE</h3>
+      <div class="alert-list" id="alertList"><div style="color:var(--muted);font-size:11px">No alerts scheduled.</div></div>
+      <button class="tinybtn" style="margin-top:12px" onclick="openAlerts()">+ NEW ALERT</button>
+    </section>
+  </main>
+  <div class="bottomline"><span>NEXUS v1.0 // NO GOOGLE SERVICES REQUIRED</span><span>↑ ↓ ← → NAVIGATE · ENTER SELECT · F11 FULLSCREEN</span></div>
+</div>
+
+<div id="toast"></div>
+
+<div class="modal" id="alertsModal">
+ <div class="modalbox">
+  <h2>New Local Alert</h2>
+  <div class="field"><input id="alertText" placeholder="What should NEXUS remind you about?"></div>
+  <div class="field"><input id="alertTime" type="datetime-local"></div>
+  <div class="modal-actions"><button class="tinybtn" onclick="closeModal('alertsModal')">CANCEL</button><button class="tinybtn" onclick="addAlert()">SAVE</button></div>
+ </div>
+</div>
+
+<div class="modal" id="settingsModal">
+ <div class="modalbox">
+  <h2>NEXUS Settings</h2>
+  <div class="field"><input id="cityInput" placeholder="Weather city, e.g. Chandigarh"></div>
+  <div class="field"><select id="themeInput"><option value="cyan">Cyan Core</option><option value="violet">Violet Core</option><option value="green">Emerald Core</option></select></div>
+  <div class="field"><select id="clock24"><option value="24">24-hour clock</option><option value="12">12-hour clock</option></select></div>
+  <div class="field"><select id="voiceInput"><option value="on">Voice greetings ON</option><option value="off">Voice greetings OFF</option></select></div>
+  <div class="modal-actions"><button class="tinybtn" onclick="closeModal('settingsModal')">CANCEL</button><button class="tinybtn" onclick="saveSettings()">APPLY</button></div>
+ </div>
+</div>
+
+<div id="ambient"><div class="ambient-clock" id="ambientClock">00:00</div><div class="ambient-label">NEXUS // AMBIENT DISPLAY · MOVE OR PRESS A KEY TO WAKE</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const saved=JSON.parse(localStorage.getItem('nexusSettings')||'{}');
+if(!saved.voice) saved.voice='on';
+let lastGreetingKey='';
+let focusedIndex=0;
+let alerts=JSON.parse(localStorage.getItem('nexusAlerts')||'[]');
+let timerSeconds=1500,timerStart=1500,timerRunning=false,timerInt=null;
+const AMBIENT_IDLE_MS=10*60*1000;
+let lastActivity=Date.now();
+let ambientActive=false;
+let ambientTimer=null;
+
+function pad(n){return String(n).padStart(2,'0')}
+function tick(){
+ const d=new Date(), h=d.getHours(), m=d.getMinutes(), s=d.getSeconds();
+ const is12=saved.clock==='12';
+ const displayH=is12?((h+11)%12+1):h;
+ $('hhmm').textContent=pad(displayH)+':'+pad(m); $('ss').textContent=pad(s);
+ $('date').textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).toUpperCase();
+ $('daypart').textContent=h<5?'late night':h<12?'morning':h<17?'afternoon':h<21?'evening':'night';
+ const greetingKey=d.toDateString()+'-'+Math.floor(h/1);
+ if(saved.voice!=='off' && (h!==d.getHours() || !lastGreetingKey)){}
+ const pct=((h*3600+m*60+s)/86400*100); $('dayProgress').textContent=pct.toFixed(1)+'%'; $('dayBar').style.width=pct+'%';
+ $('ambientClock').textContent=pad(displayH)+':'+pad(m);
+ checkAlerts(d);
+}
+setInterval(tick,1000);tick();
+
+function speakText(text){
+  if(!('speechSynthesis' in window)){ $('voiceStatus').textContent='VOICE NOT SUPPORTED HERE'; toast('This browser does not provide voice synthesis.'); return; }
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.rate=0.92; u.pitch=0.95; u.volume=1;
+  u.onstart=()=>{$('voiceStatus').textContent='NEXUS IS SPEAKING';};
+  u.onend=()=>{$('voiceStatus').textContent='VOICE GREETING READY';};
+  speechSynthesis.speak(u);
+}
+function speakGreeting(manual=false){
+  const d=new Date(),h=d.getHours();
+  const part=h<5?'late night':h<12?'morning':h<17?'afternoon':h<21?'evening':'night';
+  const text=`Good ${part}, Arush. Welcome back to NEXUS. Your room system is online.`;
+  speakText(text);
+}
+function autoGreeting(){
+  const d=new Date(),key=d.toDateString()+'-'+d.getHours();
+  if(saved.voice!=='off' && key!==lastGreetingKey){
+    lastGreetingKey=key;
+    // Browsers commonly block unsolicited speech until the user interacts.
+    // After the first remote/remote-click interaction, NEXUS can speak automatically.
+    if(window.nexusAudioUnlocked) speakGreeting(false);
+  }
+}
+function unlockVoice(){
+  window.nexusAudioUnlocked=true;
+}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
+function openAlerts(){$('alertsModal').classList.add('open');$('alertTime').value=new Date(Date.now()+3600000).toISOString().slice(0,16)}
+function openSettings(){ $('cityInput').value=saved.city||'';$('themeInput').value=saved.theme||'cyan';$('clock24').value=saved.clock||'24';$('voiceInput').value=saved.voice||'on';$('settingsModal').classList.add('open')}
+function closeModal(id){$(id).classList.remove('open')}
+function addAlert(){
+ const text=$('alertText').value.trim(), time=new Date($('alertTime').value).getTime();
+ if(!text||!time){toast('Add a message and time.');return}
+ alerts.push({id:Date.now(),text,time});alerts.sort((a,b)=>a.time-b.time);localStorage.setItem('nexusAlerts',JSON.stringify(alerts));$('alertText').value='';closeModal('alertsModal');renderAlerts();toast('Local alert created.')
+}
+function removeAlert(id){alerts=alerts.filter(a=>a.id!==id);localStorage.setItem('nexusAlerts',JSON.stringify(alerts));renderAlerts()}
+function renderAlerts(){
+ const box=$('alertList'); if(!alerts.length){box.innerHTML='<div style="color:var(--muted);font-size:11px">No alerts scheduled.</div>';return}
+ box.innerHTML=alerts.map(a=>`<div class="alert"><span>${escapeHtml(a.text)}</span><span><time>${new Date(a.time).toLocaleString([], {hour:'2-digit',minute:'2-digit'})}</time> <span class="x" onclick="removeAlert(${a.id})">×</span></span></div>`).join('')
+}
+function checkAlerts(now){for(const a of alerts){if(!a.done && a.time<=now.getTime()){a.done=true;toast('ALERT: '+a.text);localStorage.setItem('nexusAlerts',JSON.stringify(alerts));renderAlerts()}}}
+function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+
+function startTimer(){
+ if(timerRunning)return; timerRunning=true;$('timerState').textContent='RUNNING';
+ timerInt=setInterval(()=>{if(timerSeconds>0){timerSeconds--;renderTimer()}else{clearInterval(timerInt);timerRunning=false;$('timerState').textContent='COMPLETE';toast('Focus timer complete.')}},1000)
+}
+function resetTimer(){clearInterval(timerInt);timerRunning=false;timerSeconds=timerStart;renderTimer();$('timerState').textContent='READY'}
+function renderTimer(){$('timer').textContent=pad(Math.floor(timerSeconds/60))+':'+pad(timerSeconds%60);$('timerBar').style.width=((timerStart-timerSeconds)/timerStart*100)+'%'}
+
+function openAmbient(auto=false){
+  if(ambientActive)return;
+  ambientActive=true;
+  $('ambient').classList.add('open');
+  $('modeText').textContent='AMBIENT';
+  $('voiceStatus').textContent='AMBIENT MODE';
+  if(auto) toast('NEXUS entered Ambient Mode after 10 minutes of inactivity.');
+}
+function closeAmbient(){
+  if(!ambientActive)return;
+  ambientActive=false;
+  $('ambient').classList.remove('open');
+  $('modeText').textContent='DASHBOARD';
+  $('voiceStatus').textContent='VOICE GREETING READY';
+  speakGreeting(true);
+  resetIdleTimer();
+}
+function resetIdleTimer(){
+  lastActivity=Date.now();
+  clearTimeout(ambientTimer);
+  ambientTimer=setTimeout(()=>openAmbient(true),AMBIENT_IDLE_MS);
+}
+function registerActivity(){
+  unlockVoice();
+  if(ambientActive){
+    closeAmbient();
+    return;
+  }
+  resetIdleTimer();
+}
+
+let hudMode=1;
+let starsOn=false;
+function cycleHUD(){
+  hudMode=hudMode%3+1;
+  $('hudStatus').textContent='HUD 0'+hudMode;
+  document.body.dataset.hud=hudMode;
+  toast('HUD mode '+hudMode+' activated.');
+}
+function scanSystem(){
+  const r=$('scanRing');
+  r.classList.remove('active'); void r.offsetWidth; r.classList.add('active');
+  $('network').textContent='SCANNING...';
+  setTimeout(()=>{$('network').textContent=saved.city?'WEATHER LINKED':'LOCAL MODE';toast('SYSTEM SCAN COMPLETE · ALL CORE MODULES NOMINAL');},1700);
+}
+function toggleStars(){
+  starsOn=!starsOn;
+  document.body.classList.toggle('starfield',starsOn);
+  toast(starsOn?'Cinematic starfield ON':'Cinematic starfield OFF');
+}
+function speakSystemStatus(){
+  const d=new Date(), h=d.getHours();
+  const part=h<5?'late night':h<12?'morning':h<17?'afternoon':h<21?'evening':'night';
+  speakText(`Good ${part}, Arush. NEXUS is online. The clock, alerts, focus engine and room display are operational.`);
+}
+
+function saveSettings(){
+ saved.city=$('cityInput').value.trim();saved.theme=$('themeInput').value;saved.clock=$('clock24').value;saved.voice=$('voiceInput').value;
+ localStorage.setItem('nexusSettings',JSON.stringify(saved));applyTheme();closeModal('settingsModal');tick();fetchWeather();toast('NEXUS settings saved locally.')
+}
+function applyTheme(){
+ const themes={cyan:['#6de0ff','#6b7cff'],violet:['#b56cff','#6b7cff'],green:['#63f5b0','#4fd1c5']};
+ const t=themes[saved.theme||'cyan'];document.documentElement.style.setProperty('--cyan',t[0]);document.documentElement.style.setProperty('--blue',t[1])
+}
+applyTheme();renderAlerts();renderTimer();updateRemoteFocus();resetIdleTimer();
+setInterval(autoGreeting,60000);
+
+async function fetchWeather(){
+ if(!saved.city){$('weatherSub').textContent='Set a city in settings';$('temp').textContent='--°';$('weatherIcon').textContent='◌';$('forecast').innerHTML='';return}
+ try{
+  // Open-Meteo is used instead of Google services. Geocoding + forecast are free and require no key.
+  const geo=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(saved.city)+'&count=1&language=en&format=json').then(r=>r.json());
+  if(!geo.results?.length)throw Error();
+  const g=geo.results[0];
+  const w=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,apparent_temperature,weather_code,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`).then(r=>r.json());
+  $('temp').textContent=Math.round(w.current.temperature_2m)+'°';
+  $('weatherSub').textContent=weatherText(w.current.weather_code)+' · feels '+Math.round(w.current.apparent_temperature)+'° · '+Math.round(w.current.relative_humidity_2m)+'% humidity';
+  $('weatherIcon').textContent=weatherEmoji(w.current.weather_code);
+  $('forecast').innerHTML=w.daily.time.slice(0,4).map((d,i)=>`<div class="fc"><small>${i===0?'TODAY':new Date(d).toLocaleDateString([], {weekday:'short'}).toUpperCase()}</small><b>${weatherEmoji(w.daily.weather_code[i])}</b><span>${Math.round(w.daily.temperature_2m_max[i])}° / ${Math.round(w.daily.temperature_2m_min[i])}°</span></div>`).join('');
+  $('network').textContent='WEATHER LINKED';
+ }catch(e){$('weatherSub').textContent='Weather unavailable · local mode';$('forecast').innerHTML='';$('network').textContent='LOCAL MODE'}
+}
+function weatherText(c){if(c===0)return'Clear sky';if(c<=3)return'Partly cloudy';if(c<=48)return'Cloudy / fog';if(c<=67)return'Rain';if(c<=77)return'Snow';if(c<=82)return'Rain showers';return'Thunderstorm'}
+function weatherEmoji(c){if(c===0)return'☀';if(c<=3)return'◐';if(c<=48)return'☁';if(c<=67)return'☂';if(c<=77)return'❄';if(c<=82)return'☂';return'⚡'}
+fetchWeather();
+
+const focusables=()=>Array.from(document.querySelectorAll('button,.field input,.field select'));
+function updateRemoteFocus(){
+ const list=focusables().filter(x=>x.offsetParent!==null);
+ list.forEach((x,i)=>x.classList.toggle('remote-focus',i===focusedIndex));
+ if(list[focusedIndex]) list[focusedIndex].scrollIntoView({block:'nearest',inline:'nearest'});
+}
+document.addEventListener('click',registerActivity);
+document.addEventListener('keydown',e=>{
+ registerActivity();
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','OK'].includes(e.key)){
+   const list=focusables().filter(x=>x.offsetParent!==null);
+   if(list.length){
+     e.preventDefault();
+     if(e.key==='Enter'||e.key==='OK') list[focusedIndex]?.click();
+     else {
+       const cols=window.innerWidth>1000?3:1;
+       if(e.key==='ArrowRight') focusedIndex=Math.min(list.length-1,focusedIndex+1);
+       if(e.key==='ArrowLeft') focusedIndex=Math.max(0,focusedIndex-1);
+       if(e.key==='ArrowDown') focusedIndex=Math.min(list.length-1,focusedIndex+cols);
+       if(e.key==='ArrowUp') focusedIndex=Math.max(0,focusedIndex-cols);
+       updateRemoteFocus();
+     }
+   }
+ }
+ if(e.key==='F11'){return}
+ if(e.key==='Escape'){$('alertsModal').classList.remove('open');$('settingsModal').classList.remove('open');return}
+ if(e.key.toLowerCase()==='a'){openAlerts()}
+});
+</script>
+</body>
+</html>
